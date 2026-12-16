@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dapur Sejahtera · Katalog Perlengkapan Dapur</title>
+  <meta name="description" content="Katalog online Dapur Sejahtera: cari bahan dapur, alat masak, dan hiasan rumah, lalu pesan langsung lewat WhatsApp." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #EEF1F4; --surface: #FFFFFF; --ink: #141B2D; --cobalt: #2346C9; --cobalt-dark: #1A369C;
+      --kunyit: #F2B33D; --muted: #5B6375; --line: #D8DDE6; --merah: #B4232C;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.5; }
+    img { display: block; max-width: 100%; }
+    button { font: inherit; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+    /* Kepala toko */
+    header.toko { padding-top: 40px; padding-bottom: 24px; }
+    header.toko h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -0.035em; line-height: 1; margin: 0 0 12px; }
+    header.toko h1 span { color: var(--cobalt); }
+    header.toko p { margin: 0; color: var(--muted); max-width: 52ch; font-size: 1.05rem; }
+
+    /* Bilah cari & filter (menempel) */
+    .alat { position: sticky; top: 0; z-index: 10; background: rgba(238, 241, 244, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .alat .wrap { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+    .cari { flex: 1 1 280px; position: relative; }
+    .cari label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cari input { width: 100%; padding: 12px 14px 12px 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; }
+    .cari input:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; border-color: var(--cobalt); }
+    .cari svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .chip { flex: none; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 600; font-size: .92rem; transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease); }
+    .chip:hover { border-color: var(--cobalt); }
+    .chip:active { transform: scale(.97); }
+    .chip:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+    .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .jumlah { color: var(--muted); font-size: .9rem; margin: 18px 0 14px; font-variant-numeric: tabular-nums; }
+
+    /* Grid produk */
+    .grid { display: grid; grid-template-columns: 1fr; gap: 18px; padding-bottom: 56px; }
+    @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1300px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .kartu { background: var(--surface); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(20, 27, 45, .08); transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+    .kartu:hover { transform: translateY(-2px); box-shadow: 0 6px 8px -4px rgba(20, 27, 45, .14); }
+    .foto { aspect-ratio: 4 / 3; background: #E3E7EE; display: grid; place-items: center; }
+    .foto img { width: 100%; height: 100%; object-fit: contain; padding: 14px; }
+    .foto .kosong { color: var(--muted); font-size: .9rem; }
+    .isi { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .kat { color: var(--muted); font-size: .82rem; font-weight: 500; }
+    .nama { font-family: var(--font-display); font-weight: 600; font-size: 1.18rem; letter-spacing: -0.01em; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+    .baris-harga { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 10px; flex-wrap: wrap; }
+    /* Momen tanda tangan: label harga kunyit berbibir kobalt */
+    .harga { background: var(--kunyit); color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; padding: 4px 12px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--cobalt); font-size: 1.02rem; }
+    .stok { font-size: .82rem; font-weight: 600; color: var(--muted); }
+    .stok.tipis { color: var(--cobalt); }
+    .stok.habis { color: var(--merah); }
+    .pesan { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border-radius: 10px; background: var(--cobalt); color: #fff; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
+    .pesan:hover { background: var(--cobalt-dark); }
+    .pesan:active { transform: scale(.97); }
+    .pesan:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .pesan[aria-disabled="true"] { background: #E3E7EE; color: var(--muted); cursor: not-allowed; pointer-events: none; }
+
+    /* Kondisi: memuat, gagal, kosong */
+    .rangka .foto, .rangka .garis { background: linear-gradient(90deg, #E3E7EE 0%, #EEF1F4 50%, #E3E7EE 100%); background-size: 200% 100%; animation: kilau 1.2s linear infinite; }
+    .rangka .garis { height: 14px; border-radius: 4px; }
+    @keyframes kilau { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .rangka .foto, .rangka .garis { animation: none; } .kartu, .chip, .pesan { transition: none; } }
+    .pesan-kondisi { background: var(--surface); border-radius: 12px; padding: 36px 24px; text-align: center; margin-bottom: 56px; }
+    .pesan-kondisi h2 { font-family: var(--font-display); margin: 0 0 8px; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .pesan-kondisi p { margin: 0 0 18px; color: var(--muted); }
+    .tombol-dua { padding: 11px 18px; border-radius: 10px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; transition: transform 120ms var(--ease); }
+    .tombol-dua:hover { background: var(--ink); color: #fff; }
+    .tombol-dua:active { transform: scale(.97); }
+    .tombol-dua:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+    footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>Katalog ini butuh JavaScript. Hubungi kami langsung lewat WhatsApp.</noscript>
+
+  <script type="module">
+    import React, { useState, useEffect, useMemo } from "https://esm.sh/react@18.3.1";
+    import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
+    import htm from "https://esm.sh/htm@3.1.1";
+    const html = htm.bind(React.createElement);
+
+    // ===== Pengaturan toko (ubah di sini) =====
+    const NAMA_TOKO = "Dapur Sejahtera";
+    const WA_NUMBER = "6285123862131";          // format 62..., tanpa + dan spasi
+    const KURS_USD_KE_RUPIAH = 16500;           // keputusan bisnis: harga ditampilkan dalam Rupiah
+    const BATAS_STOK_TIPIS = 10;                // stok <= 10 dapat label "Sisa N"
+    const API = "https://dummyjson.com/products/category/";
+    const KATEGORI = [
+      { slug: "groceries", label: "Bahan Dapur" },
+      { slug: "kitchen-accessories", label: "Alat Masak" },
+      { slug: "home-decoration", label: "Hiasan Rumah" },
+    ];
+    const LABEL = Object.fromEntries(KATEGORI.map(k => [k.slug, k.label]));
+    // ?gagal=1 di URL memaksa kondisi gagal (untuk uji & demo)
+    const PAKSA_GAGAL = new URLSearchParams(location.search).has("gagal");
+
+    const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+    // Dibulatkan ke Rp500 terdekat supaya terasa seperti harga toko sungguhan
+    const keRupiah = usd => rupiah.format(Math.round((usd * KURS_USD_KE_RUPIAH) / 500) * 500);
+
+    function linkWhatsApp(produk) {
+      const teks = `Halo ${NAMA_TOKO}, saya mau pesan "${produk.title}" (${keRupiah(produk.price)}). Apakah masih tersedia?`;
+      return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(teks)}`;
+    }
+
+    function IkonCari() {
+      return html`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+    }
+
+    function Foto({ src, alt }) {
+      const [rusak, setRusak] = useState(false);
+      return html`<div class="foto">${rusak || !src
+        ? html`<span class="kosong">Foto belum tersedia</span>`
+        : html`<img src=${src} alt=${alt} loading="lazy" width="400" height="300" onError=${() => setRusak(true)} />`}</div>`;
+    }
+
+    function KartuProduk({ p }) {
+      const habis = p.stock === 0;
+      const tipis = !habis && p.stock <= BATAS_STOK_TIPIS;
+      return html`
+        <article class="kartu">
+          <${Foto} src=${p.thumbnail} alt=${p.title} />
+          <div class="isi">
+            <span class="kat">${LABEL[p.category] ?? p.category}</span>
+            <h3 class="nama">${p.title}</h3>
+            <div class="baris-harga">
+              <span class="harga">${keRupiah(p.price)}</span>
+              <span class=${"stok" + (habis ? " habis" : tipis ? " tipis" : "")}>
+                ${habis ? "Stok habis" : tipis ? `Sisa ${p.stock}` : "Tersedia"}
+              </span>
+            </div>
+            ${habis
+              ? html`<span class="pesan" aria-disabled="true">Stok habis</span>`
+              : html`<a class="pesan" href=${linkWhatsApp(p)} target="_blank" rel="noopener noreferrer">Pesan lewat WhatsApp</a>`}
+          </div>
+        </article>`;
+    }
+
+    function KartuRangka() {
+      return html`<div class="kartu rangka" aria-hidden="true"><div class="foto"></div>
+        <div class="isi"><div class="garis" style=${{ width: "40%" }}></div><div class="garis" style=${{ width: "80%" }}></div><div class="garis" style=${{ width: "55%" }}></div></div></div>`;
+    }
+
+    function App() {
+      const [products, setProducts] = useState([]);
+      const [status, setStatus] = useState("memuat");   // memuat | gagal | siap
+      const [cari, setCari] = useState("");
+      const [kategori, setKategori] = useState("semua");
+
+      async function muatProduk() {
+        setStatus("memuat");
+        try {
+          const hasil = await Promise.all(KATEGORI.map(async k => {
+            const res = await fetch(PAKSA_GAGAL ? API + "tidak-ada-404x" : `${API}${k.slug}?limit=0`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (!Array.isArray(data.products) || data.products.length === 0) throw new Error("data kosong");
+            return data.products;
+          }));
+          setProducts(hasil.flat());
+          setStatus("siap");
+        } catch (err) {
+          console.error("Gagal memuat katalog:", err);
+          setStatus("gagal");
+        }
+      }
+
+      // Ambil data sekali saat halaman dibuka
+      useEffect(() => { muatProduk(); }, []);
+
+      // Cari + filter bersamaan, menyaring state di memori (tanpa fetch ulang)
+      const tampil = useMemo(() => {
+        const kata = cari.trim().toLowerCase();
+        return products.filter(p =>
+          (kategori === "semua" || p.category === kategori) &&
+          (kata === "" || p.title.toLowerCase().includes(kata)));
+      }, [products, cari, kategori]);
+
+      const reset = () => { setCari(""); setKategori("semua"); };
+
+      let konten;
+      if (status === "memuat") {
+        konten = html`<p class="jumlah" role="status">Sebentar ya, rak produk sedang disiapkan...</p>
+          <div class="grid">${Array.from({ length: 8 }, (_, i) => html`<${KartuRangka} key=${i} />`)}</div>`;
+      } else if (status === "gagal") {
+        konten = html`<div class="pesan-kondisi" role="alert">
+          <h2>Katalog belum bisa dibuka</h2>
+          <p>Cek koneksi internetmu, lalu coba lagi.</p>
+          <button class="tombol-dua" onClick=${muatProduk}>Coba lagi</button></div>`;
+      } else if (tampil.length === 0) {
+        konten = html`<p class="jumlah" aria-live="polite">0 produk</p>
+          <div class="pesan-kondisi">
+          <h2>Belum ada yang cocok</h2>
+          <p>Belum ada produk yang cocok dengan pencarianmu.</p>
+          <button class="tombol-dua" onClick=${reset}>Lihat semua produk</button></div>`;
+      } else {
+        konten = html`<p class="jumlah" aria-live="polite">${tampil.length} produk</p>
+          <div class="grid">${tampil.map(p => html`<${KartuProduk} key=${p.id} p=${p} />`)}</div>`;
+      }
+
+      return html`
+        <header class="toko wrap">
+          <h1>Dapur <span>Sejahtera</span></h1>
+          <p>Bahan dapur, alat masak, dan hiasan rumah. Cari barangnya di sini, lalu pesan langsung lewat WhatsApp.</p>
+        </header>
+        <div class="alat">
+          <div class="wrap">
+            <div class="cari">
+              <label for="cari">Cari produk</label>
+              <${IkonCari} />
+              <input id="cari" type="search" placeholder="Cari nama produk, misal: spatula" value=${cari}
+                onInput=${e => setCari(e.target.value)} autocomplete="off" />
+            </div>
+            <div class="chips" role="group" aria-label="Filter kategori">
+              ${[{ slug: "semua", label: "Semua" }, ...KATEGORI].map(k => html`
+                <button key=${k.slug} class="chip" aria-pressed=${kategori === k.slug}
+                  onClick=${() => setKategori(k.slug)}>${k.label}</button>`)}
+            </div>
+          </div>
+        </div>
+        <main class="wrap">${konten}</main>
+        <footer><div class="wrap">${NAMA_TOKO} · UMKM fiktif untuk studi kasus Digital Skill Fair 56.0. Data produk dari DummyJSON, harga dikonversi ke Rupiah (kurs Rp${KURS_USD_KE_RUPIAH.toLocaleString("id-ID")}/USD).</div></footer>`;
+    }
+
+    createRoot(document.getElementById("root")).render(html`<${App} />`);
+  </script>
+</body>
+</html>
