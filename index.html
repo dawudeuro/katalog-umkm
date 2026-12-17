@@ -16,53 +16,111 @@
       --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
       --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
+    /* Warna per kategori: tiap rak punya warnanya sendiri */
+    .k-groceries { --tint: #E2F0E5; --aksen: #2F7A47; }
+    .k-kitchen-accessories { --tint: #E2E8FA; --aksen: #2346C9; }
+    .k-home-decoration { --tint: #FBE8DD; --aksen: #A94E26; }
+
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.5; }
     img { display: block; max-width: 100%; }
-    button { font: inherit; }
+    button, select { font: inherit; }
     .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    /* Kepala toko */
-    header.toko { padding-top: 40px; padding-bottom: 24px; }
-    header.toko h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -0.035em; line-height: 1; margin: 0 0 12px; }
-    header.toko h1 span { color: var(--cobalt); }
-    header.toko p { margin: 0; color: var(--muted); max-width: 52ch; font-size: 1.05rem; }
+    /* ===== Kepala toko ===== */
+    header.toko { background: var(--cobalt); color: #fff; position: relative; overflow: hidden; }
+    header.toko .wrap { position: relative; z-index: 1; padding-top: 44px; padding-bottom: 40px; display: grid; gap: 28px; }
+    @media (min-width: 900px) { header.toko .wrap { grid-template-columns: 1.3fr 1fr; align-items: center; padding-top: 56px; padding-bottom: 56px; } }
+    .ucap { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); padding: 5px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600; margin-bottom: 16px; }
+    .ucap i { width: 8px; height: 8px; border-radius: 50%; background: var(--kunyit); }
+    header.toko h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 7vw, 4.6rem); letter-spacing: -0.035em; line-height: .98; margin: 0 0 14px; }
+    header.toko h1 span { color: var(--kunyit); }
+    header.toko .lead { margin: 0 0 22px; color: rgba(255,255,255,.86); max-width: 48ch; font-size: 1.08rem; }
+    .angka { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 420px; }
+    .angka li { background: var(--surface); color: var(--ink); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+    .angka b { display: block; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .angka span { font-size: .82rem; color: var(--muted); font-weight: 600; }
+    /* Piring enamel dekoratif */
+    .piring { display: none; }
+    @media (min-width: 900px) {
+      .piring { display: block; position: relative; height: 300px; }
+      .piring div { position: absolute; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 10px #142E8C, inset 0 0 0 22px #fff, inset 0 0 0 24px #D8DDE6, 0 18px 30px -12px rgba(0,0,0,.35); }
+      .piring .p1 { width: 250px; height: 250px; right: 40px; top: 10px; }
+      .piring .p2 { width: 150px; height: 150px; right: 250px; top: 140px; background: var(--kunyit); box-shadow: inset 0 0 0 8px #142E8C, 0 14px 24px -10px rgba(0,0,0,.35); }
+      .piring .p3 { width: 90px; height: 90px; right: 10px; top: 210px; background: #E2F0E5; box-shadow: inset 0 0 0 6px #142E8C, 0 10px 18px -8px rgba(0,0,0,.3); }
+      .piring img { position: absolute; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.18)); }
+      .piring .i1 { width: 150px; height: 150px; right: 90px; top: 60px; }
+      .piring .i2 { width: 92px; height: 92px; right: 279px; top: 169px; }
+      .piring .i3 { width: 54px; height: 54px; right: 28px; top: 228px; }
+    }
 
-    /* Bilah cari & filter (menempel) */
-    .alat { position: sticky; top: 0; z-index: 10; background: rgba(238, 241, 244, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 12px 0; }
-    .alat .wrap { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
-    .cari { flex: 1 1 280px; position: relative; }
-    .cari label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    /* ===== Cara pesan ===== */
+    .langkah { list-style: none; margin: 0; padding: 22px 0 6px; display: grid; gap: 12px; counter-reset: l; }
+    @media (min-width: 700px) { .langkah { grid-template-columns: repeat(3, 1fr); } }
+    .langkah li { counter-increment: l; background: var(--surface); border-radius: 12px; padding: 14px 16px 14px 56px; position: relative; font-size: .95rem; color: var(--muted); }
+    .langkah li b { color: var(--ink); display: block; }
+    .langkah li::before { content: counter(l); position: absolute; left: 14px; top: 14px; width: 30px; height: 30px; border-radius: 50%; background: var(--kunyit); color: var(--ink); font-weight: 800; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--cobalt); }
+
+    /* ===== Bilah cari & filter (menempel) ===== */
+    .alat { position: sticky; top: 0; z-index: 10; background: rgba(238, 241, 244, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 12px 0; margin-top: 18px; }
+    .alat .wrap { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+    .cari { flex: 1 1 260px; position: relative; }
     .cari input { width: 100%; padding: 12px 14px 12px 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; }
-    .cari input:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; border-color: var(--cobalt); }
+    .cari input:focus-visible, .urut select:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 1px; border-color: var(--cobalt); }
     .cari svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-    .chip { flex: none; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 600; font-size: .92rem; transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease); }
-    .chip:hover { border-color: var(--cobalt); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .chip { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 600; font-size: .92rem; transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease); }
+    .chip .titik { width: 9px; height: 9px; border-radius: 50%; background: var(--aksen, var(--ink)); }
+    .chip small { font-size: .78rem; font-weight: 700; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
+    .chip:hover { border-color: var(--aksen, var(--cobalt)); }
     .chip:active { transform: scale(.97); }
     .chip:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
     .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .chip[aria-pressed="true"] small { background: rgba(255,255,255,.18); color: #fff; }
+    .chip[aria-pressed="true"] .titik { box-shadow: 0 0 0 2px #fff; }
+    .urut { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; font-weight: 600; }
+    .urut select { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; cursor: pointer; }
     .jumlah { color: var(--muted); font-size: .9rem; margin: 18px 0 14px; font-variant-numeric: tabular-nums; }
 
-    /* Grid produk */
+    /* ===== Paling disukai ===== */
+    .sorot h2, .rak h2 { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: -0.02em; margin: 30px 0 4px; }
+    .sorot p.sub { margin: 0 0 14px; color: var(--muted); font-size: .92rem; }
+    .baris-sorot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+    .mini { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; background: var(--surface); border-radius: 14px; padding: 10px; border: 1px solid var(--line); }
+    .mini .foto { aspect-ratio: 1; border-radius: 10px; }
+    .mini .foto img { padding: 8px; }
+    .mini .nama { font-size: 1.02rem; }
+    .mini .harga { font-size: .92rem; padding: 2px 9px; }
+    .mini .bintang { margin-left: 6px; }
+
+    /* ===== Grid produk ===== */
     .grid { display: grid; grid-template-columns: 1fr; gap: 18px; padding-bottom: 56px; }
     @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 1300px) { .grid { grid-template-columns: repeat(4, 1fr); } }
 
-    .kartu { background: var(--surface); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(20, 27, 45, .08); transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
-    .kartu:hover { transform: translateY(-2px); box-shadow: 0 6px 8px -4px rgba(20, 27, 45, .14); }
-    .foto { aspect-ratio: 4 / 3; background: #E3E7EE; display: grid; place-items: center; }
-    .foto img { width: 100%; height: 100%; object-fit: contain; padding: 14px; }
+    .kartu { background: var(--surface); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(20, 27, 45, .08); transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); position: relative; animation: muncul 420ms var(--ease) both; animation-delay: calc(min(var(--i, 0), 12) * 40ms); }
+    .kartu:hover { transform: translateY(-3px); box-shadow: 0 12px 20px -10px rgba(20, 27, 45, .22); }
+    .kartu:hover .foto img { transform: scale(1.04); }
+    @keyframes muncul { from { opacity: 0; transform: translateY(10px); } }
+    .foto { aspect-ratio: 4 / 3; background: var(--tint, #E3E7EE); display: grid; place-items: center; overflow: hidden; }
+    .foto img { width: 100%; height: 100%; object-fit: contain; padding: 14px; transition: transform 300ms var(--ease); }
     .foto .kosong { color: var(--muted); font-size: .9rem; }
+    .pita { position: absolute; top: 12px; left: 12px; background: var(--ink); color: #fff; font-size: .76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .pita.hemat { left: auto; right: 12px; background: var(--kunyit); color: var(--ink); }
     .isi { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .kat { color: var(--muted); font-size: .82rem; font-weight: 500; }
+    .kat { display: inline-flex; align-items: center; gap: 6px; color: var(--aksen, var(--muted)); font-size: .8rem; font-weight: 700; letter-spacing: .01em; }
+    .kat::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
     .nama { font-family: var(--font-display); font-weight: 600; font-size: 1.18rem; letter-spacing: -0.01em; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+    .bintang { color: var(--muted); font-size: .84rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .bintang::before { content: "★ "; color: #D99A1E; }
     .baris-harga { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 10px; flex-wrap: wrap; }
     /* Momen tanda tangan: label harga kunyit berbibir kobalt */
     .harga { background: var(--kunyit); color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; padding: 4px 12px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--cobalt); font-size: 1.02rem; }
     .stok { font-size: .82rem; font-weight: 600; color: var(--muted); }
-    .stok.tipis { color: var(--cobalt); }
+    .stok.tipis { color: var(--merah); }
+    .stok.tipis::before { content: "● "; }
     .stok.habis { color: var(--merah); }
     .pesan { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border-radius: 10px; background: var(--cobalt); color: #fff; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
     .pesan:hover { background: var(--cobalt-dark); }
@@ -70,19 +128,26 @@
     .pesan:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     .pesan[aria-disabled="true"] { background: #E3E7EE; color: var(--muted); cursor: not-allowed; pointer-events: none; }
 
-    /* Kondisi: memuat, gagal, kosong */
+    /* ===== Kondisi: memuat, gagal, kosong ===== */
+    .rangka { animation: none; }
     .rangka .foto, .rangka .garis { background: linear-gradient(90deg, #E3E7EE 0%, #EEF1F4 50%, #E3E7EE 100%); background-size: 200% 100%; animation: kilau 1.2s linear infinite; }
     .rangka .garis { height: 14px; border-radius: 4px; }
     @keyframes kilau { to { background-position: -200% 0; } }
-    @media (prefers-reduced-motion: reduce) { .rangka .foto, .rangka .garis { animation: none; } .kartu, .chip, .pesan { transition: none; } }
-    .pesan-kondisi { background: var(--surface); border-radius: 12px; padding: 36px 24px; text-align: center; margin-bottom: 56px; }
+    .pesan-kondisi { background: var(--surface); border-radius: 14px; padding: 40px 24px; text-align: center; margin-bottom: 56px; }
+    .pesan-kondisi .ikon { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: var(--kunyit); box-shadow: inset 0 0 0 4px var(--cobalt); display: grid; place-items: center; font-size: 1.7rem; }
     .pesan-kondisi h2 { font-family: var(--font-display); margin: 0 0 8px; font-size: 1.5rem; letter-spacing: -0.02em; }
     .pesan-kondisi p { margin: 0 0 18px; color: var(--muted); }
     .tombol-dua { padding: 11px 18px; border-radius: 10px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; transition: transform 120ms var(--ease); }
     .tombol-dua:hover { background: var(--ink); color: #fff; }
     .tombol-dua:active { transform: scale(.97); }
     .tombol-dua:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
-    footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--muted); font-size: .85rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .rangka .foto, .rangka .garis, .kartu { animation: none; }
+      .kartu, .chip, .pesan, .foto img { transition: none; }
+    }
+
+    footer { background: var(--ink); color: rgba(255,255,255,.72); padding: 28px 0 36px; font-size: .86rem; }
+    footer b { color: #fff; font-family: var(--font-display); font-size: 1.15rem; display: block; margin-bottom: 4px; }
   </style>
 </head>
 <body>
@@ -100,6 +165,8 @@
     const WA_NUMBER = "6281234567890";          // nomor demo (dummy), format 62... tanpa + dan spasi
     const KURS_USD_KE_RUPIAH = 16500;           // keputusan bisnis: harga ditampilkan dalam Rupiah
     const BATAS_STOK_TIPIS = 10;                // stok <= 10 dapat label "Sisa N"
+    const BATAS_FAVORIT = 4.5;                  // rating >= 4,5 dapat pita "Favorit"
+    const BATAS_HEMAT = 15;                     // diskon dari API >= 15% dapat pita "Hemat"
     const API = "https://dummyjson.com/products/category/";
     const KATEGORI = [
       { slug: "groceries", label: "Bahan Dapur" },
@@ -107,10 +174,17 @@
       { slug: "home-decoration", label: "Hiasan Rumah" },
     ];
     const LABEL = Object.fromEntries(KATEGORI.map(k => [k.slug, k.label]));
+    const URUTAN = [
+      { nilai: "campur", label: "Pilihan toko" },
+      { nilai: "murah", label: "Harga terendah" },
+      { nilai: "mahal", label: "Harga tertinggi" },
+      { nilai: "rating", label: "Rating tertinggi" },
+    ];
     // ?gagal=1 di URL memaksa kondisi gagal (untuk uji & demo)
     const PAKSA_GAGAL = new URLSearchParams(location.search).has("gagal");
 
     const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+    const desimal = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     // Dibulatkan ke Rp500 terdekat supaya terasa seperti harga toko sungguhan
     const keRupiah = usd => rupiah.format(Math.round((usd * KURS_USD_KE_RUPIAH) / 500) * 500);
 
@@ -119,8 +193,20 @@
       return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(teks)}`;
     }
 
+    // Urutan "Pilihan toko": selang-seling antar-kategori supaya rak tidak monoton
+    function campurKategori(daftar) {
+      const per = KATEGORI.map(k => daftar.filter(p => p.category === k.slug));
+      const hasil = [];
+      for (let i = 0; hasil.length < daftar.length; i++)
+        per.forEach(rak => { if (rak[i]) hasil.push(rak[i]); });
+      return hasil;
+    }
+
     function IkonCari() {
       return html`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+    }
+    function IkonWA() {
+      return html`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3Z"/></svg>`;
     }
 
     function Foto({ src, alt }) {
@@ -130,15 +216,20 @@
         : html`<img src=${src} alt=${alt} loading="lazy" width="400" height="300" onError=${() => setRusak(true)} />`}</div>`;
     }
 
-    function KartuProduk({ p }) {
+    function KartuProduk({ p, i }) {
       const habis = p.stock === 0;
       const tipis = !habis && p.stock <= BATAS_STOK_TIPIS;
+      const favorit = p.rating >= BATAS_FAVORIT;
+      const hemat = p.discountPercentage >= BATAS_HEMAT;
       return html`
-        <article class="kartu">
+        <article class=${"kartu k-" + p.category} style=${{ "--i": i }}>
           <${Foto} src=${p.thumbnail} alt=${p.title} />
+          ${favorit && html`<span class="pita">Favorit</span>`}
+          ${hemat && html`<span class="pita hemat">Hemat ${Math.round(p.discountPercentage)}%</span>`}
           <div class="isi">
             <span class="kat">${LABEL[p.category] ?? p.category}</span>
             <h3 class="nama">${p.title}</h3>
+            <span class="bintang" aria-label=${`Rating ${desimal.format(p.rating)} dari 5`}>${desimal.format(p.rating)}</span>
             <div class="baris-harga">
               <span class="harga">${keRupiah(p.price)}</span>
               <span class=${"stok" + (habis ? " habis" : tipis ? " tipis" : "")}>
@@ -147,9 +238,22 @@
             </div>
             ${habis
               ? html`<span class="pesan" aria-disabled="true">Stok habis</span>`
-              : html`<a class="pesan" href=${linkWhatsApp(p)} target="_blank" rel="noopener noreferrer">Pesan lewat WhatsApp</a>`}
+              : html`<a class="pesan" href=${linkWhatsApp(p)} target="_blank" rel="noopener noreferrer"><${IkonWA} /> Pesan lewat WhatsApp</a>`}
           </div>
         </article>`;
+    }
+
+    function KartuMini({ p }) {
+      return html`
+        <a class=${"mini k-" + p.category} href=${linkWhatsApp(p)} target="_blank" rel="noopener noreferrer" style=${{ color: "inherit", textDecoration: "none" }}
+          aria-label=${`Pesan ${p.title} lewat WhatsApp`}>
+          <${Foto} src=${p.thumbnail} alt="" />
+          <div>
+            <span class="kat">${LABEL[p.category]}</span>
+            <h3 class="nama">${p.title}</h3>
+            <div style=${{ marginTop: "6px" }}><span class="harga">${keRupiah(p.price)}</span><span class="bintang">${desimal.format(p.rating)}</span></div>
+          </div>
+        </a>`;
     }
 
     function KartuRangka() {
@@ -162,6 +266,7 @@
       const [status, setStatus] = useState("memuat");   // memuat | gagal | siap
       const [cari, setCari] = useState("");
       const [kategori, setKategori] = useState("semua");
+      const [urut, setUrut] = useState("campur");
 
       async function muatProduk() {
         setStatus("memuat");
@@ -184,58 +289,111 @@
       // Ambil data sekali saat halaman dibuka
       useEffect(() => { muatProduk(); }, []);
 
-      // Cari + filter bersamaan, menyaring state di memori (tanpa fetch ulang)
+      // Cari + filter bersamaan, menyaring state di memori (tanpa fetch ulang), lalu diurutkan
       const tampil = useMemo(() => {
         const kata = cari.trim().toLowerCase();
-        return products.filter(p =>
+        const lolos = products.filter(p =>
           (kategori === "semua" || p.category === kategori) &&
           (kata === "" || p.title.toLowerCase().includes(kata)));
-      }, [products, cari, kategori]);
+        if (urut === "murah") return [...lolos].sort((a, b) => a.price - b.price);
+        if (urut === "mahal") return [...lolos].sort((a, b) => b.price - a.price);
+        if (urut === "rating") return [...lolos].sort((a, b) => b.rating - a.rating);
+        return campurKategori(lolos);
+      }, [products, cari, kategori, urut]);
 
-      const reset = () => { setCari(""); setKategori("semua"); };
+      const hitung = useMemo(() => Object.fromEntries(KATEGORI.map(k => [k.slug, products.filter(p => p.category === k.slug).length])), [products]);
+      const terbaik = useMemo(() => [...products].sort((a, b) => b.rating - a.rating).slice(0, 4), [products]);
+      // Piring hiasan: produk rating tertinggi dari Alat Masak, Bahan Dapur, Hiasan Rumah
+      const piring = useMemo(() => ["kitchen-accessories", "groceries", "home-decoration"].map(slug =>
+        products.filter(p => p.category === slug).sort((a, b) => b.rating - a.rating)[0]), [products]);
+      const tampilkanSorot = status === "siap" && cari.trim() === "" && kategori === "semua" && urut === "campur";
+
+      const reset = () => { setCari(""); setKategori("semua"); setUrut("campur"); };
 
       let konten;
       if (status === "memuat") {
         konten = html`<p class="jumlah" role="status">Sebentar ya, rak produk sedang disiapkan...</p>
           <div class="grid">${Array.from({ length: 8 }, (_, i) => html`<${KartuRangka} key=${i} />`)}</div>`;
       } else if (status === "gagal") {
-        konten = html`<div class="pesan-kondisi" role="alert">
+        konten = html`<div class="pesan-kondisi" role="alert" style=${{ marginTop: "24px" }}>
+          <div class="ikon" aria-hidden="true">📡</div>
           <h2>Katalog belum bisa dibuka</h2>
           <p>Cek koneksi internetmu, lalu coba lagi.</p>
           <button class="tombol-dua" onClick=${muatProduk}>Coba lagi</button></div>`;
       } else if (tampil.length === 0) {
         konten = html`<p class="jumlah" aria-live="polite">0 produk</p>
           <div class="pesan-kondisi">
+          <div class="ikon" aria-hidden="true">🔍</div>
           <h2>Belum ada yang cocok</h2>
           <p>Belum ada produk yang cocok dengan pencarianmu.</p>
           <button class="tombol-dua" onClick=${reset}>Lihat semua produk</button></div>`;
       } else {
-        konten = html`<p class="jumlah" aria-live="polite">${tampil.length} produk</p>
-          <div class="grid">${tampil.map(p => html`<${KartuProduk} key=${p.id} p=${p} />`)}</div>`;
+        konten = html`
+          ${tampilkanSorot && html`<section class="sorot" aria-labelledby="judul-sorot">
+            <h2 id="judul-sorot">Paling disukai pelanggan</h2>
+            <p class="sub">Rating tertinggi dari pembeli. Ketuk kartunya untuk langsung pesan.</p>
+            <div class="baris-sorot">${terbaik.map(p => html`<${KartuMini} key=${"s" + p.id} p=${p} />`)}</div>
+          </section>`}
+          <section class="rak" aria-labelledby="judul-rak">
+            ${tampilkanSorot && html`<h2 id="judul-rak">Semua produk</h2>`}
+            ${!tampilkanSorot && html`<h2 id="judul-rak" class="sr">Hasil katalog</h2>`}
+            <p class="jumlah" aria-live="polite">${tampil.length} produk</p>
+            <div class="grid">${tampil.map((p, i) => html`<${KartuProduk} key=${p.id} p=${p} i=${i} />`)}</div>
+          </section>`;
       }
 
       return html`
-        <header class="toko wrap">
-          <h1>Dapur <span>Sejahtera</span></h1>
-          <p>Bahan dapur, alat masak, dan hiasan rumah. Cari barangnya di sini, lalu pesan langsung lewat WhatsApp.</p>
+        <header class="toko">
+          <div class="wrap">
+            <div>
+              <span class="ucap"><i></i> Toko online · pesan langsung lewat WhatsApp</span>
+              <h1>Dapur <span>Sejahtera</span></h1>
+              <p class="lead">Bahan dapur, alat masak, dan hiasan rumah. Cari barangnya di sini, lalu pesan langsung lewat WhatsApp.</p>
+              <ul class="angka">
+                <li><b>${status === "siap" ? products.length : "–"}</b><span>produk</span></li>
+                <li><b>${KATEGORI.length}</b><span>kategori</span></li>
+                <li><b>1 klik</b><span>ke WhatsApp</span></li>
+              </ul>
+            </div>
+            <div class="piring" aria-hidden="true">
+              <div class="p1"></div><div class="p2"></div><div class="p3"></div>
+              ${piring.map((p, n) => p && html`<img key=${n} class=${"i" + (n + 1)} src=${p.thumbnail} alt="" />`)}
+            </div>
+          </div>
         </header>
+        <div class="wrap">
+          <ol class="langkah" aria-label="Cara pesan">
+            <li><b>Cari barangnya</b>Ketik nama atau pilih kategori.</li>
+            <li><b>Tekan "Pesan"</b>Pesan WhatsApp sudah terisi nama dan harga.</li>
+            <li><b>Kirim ke admin</b>Admin cek stok lalu konfirmasi ongkir.</li>
+          </ol>
+        </div>
         <div class="alat">
           <div class="wrap">
             <div class="cari">
-              <label for="cari">Cari produk</label>
+              <label for="cari" class="sr">Cari produk</label>
               <${IkonCari} />
               <input id="cari" type="search" placeholder="Cari nama produk, misal: spatula" value=${cari}
                 onInput=${e => setCari(e.target.value)} autocomplete="off" />
             </div>
             <div class="chips" role="group" aria-label="Filter kategori">
               ${[{ slug: "semua", label: "Semua" }, ...KATEGORI].map(k => html`
-                <button key=${k.slug} class="chip" aria-pressed=${kategori === k.slug}
-                  onClick=${() => setKategori(k.slug)}>${k.label}</button>`)}
+                <button key=${k.slug} class=${"chip k-" + k.slug} aria-pressed=${kategori === k.slug}
+                  onClick=${() => setKategori(k.slug)}>
+                  ${k.slug !== "semua" && html`<span class="titik" aria-hidden="true"></span>`}
+                  ${k.label}
+                  ${status === "siap" && html`<small>${k.slug === "semua" ? products.length : hitung[k.slug]}</small>`}
+                </button>`)}
             </div>
+            <label class="urut">Urutkan
+              <select value=${urut} onChange=${e => setUrut(e.target.value)}>
+                ${URUTAN.map(u => html`<option key=${u.nilai} value=${u.nilai}>${u.label}</option>`)}
+              </select>
+            </label>
           </div>
         </div>
         <main class="wrap">${konten}</main>
-        <footer><div class="wrap">${NAMA_TOKO} · UMKM fiktif untuk studi kasus Digital Skill Fair 56.0. Data produk dari DummyJSON, harga dikonversi ke Rupiah (kurs Rp${KURS_USD_KE_RUPIAH.toLocaleString("id-ID")}/USD).</div></footer>`;
+        <footer><div class="wrap"><b>${NAMA_TOKO}</b>UMKM fiktif untuk studi kasus Digital Skill Fair 56.0. Data produk dari DummyJSON, harga dikonversi ke Rupiah (kurs Rp${KURS_USD_KE_RUPIAH.toLocaleString("id-ID")}/USD).</div></footer>`;
     }
 
     createRoot(document.getElementById("root")).render(html`<${App} />`);
