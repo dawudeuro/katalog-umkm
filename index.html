@@ -146,6 +146,19 @@
       .kartu, .chip, .pesan, .foto img { transition: none; }
     }
 
+    /* ===== Nomor halaman ===== */
+    .rak { scroll-margin-top: 90px; }
+    @media (max-width: 899px) { .rak { scroll-margin-top: 180px; } }
+    .rak .grid { padding-bottom: 28px; }
+    .halaman { display: flex; justify-content: center; gap: 6px; padding-bottom: 96px; }
+    .halaman button { min-width: 42px; height: 42px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color 160ms var(--ease), transform 120ms var(--ease); }
+    .halaman button:hover:not(:disabled) { border-color: var(--cobalt); }
+    .halaman button:active { transform: scale(.95); }
+    .halaman button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+    .halaman button[aria-current="page"] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+    .halaman button:disabled { opacity: .4; cursor: not-allowed; }
+    @media (max-width: 420px) { .halaman { gap: 4px; } .halaman button { min-width: 38px; padding: 0; } }
+
     /* ===== Keranjang ===== */
     .atur { margin-top: auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--cobalt); font-weight: 700; font-variant-numeric: tabular-nums; }
     .atur button { height: 46px; border: 0; background: none; color: var(--cobalt); font-size: 1.3rem; font-weight: 700; cursor: pointer; border-radius: 10px; }
@@ -184,6 +197,7 @@
     const NAMA_TOKO = "Dapur Sejahtera";
     const WA_NUMBER = "6281234567890";          // nomor demo (dummy), format 62... tanpa + dan spasi
     const KURS_USD_KE_RUPIAH = 16500;           // keputusan bisnis: harga ditampilkan dalam Rupiah
+    const PER_HALAMAN = 12;                     // jumlah produk di tiap halaman
     const BATAS_STOK_TIPIS = 10;                // stok <= 10 dapat label "Sisa N"
     const BATAS_FAVORIT = 4.5;                  // rating >= 4,5 dapat pita "Favorit"
     const BATAS_HEMAT = 15;                     // diskon dari API >= 15% dapat pita "Hemat"
@@ -316,6 +330,16 @@
         </button>`;
     }
 
+    function NomorHalaman({ halaman, jumlah, pindah }) {
+      if (jumlah < 2) return null;
+      return html`<nav class="halaman" aria-label="Halaman produk">
+        <button type="button" aria-label="Halaman sebelumnya" disabled=${halaman === 1} onClick=${() => pindah(halaman - 1)}>‹</button>
+        ${Array.from({ length: jumlah }, (_, i) => i + 1).map(n => html`<button type="button" key=${n} aria-label=${`Halaman ${n}`}
+          aria-current=${n === halaman ? "page" : undefined} onClick=${() => pindah(n)}>${n}</button>`)}
+        <button type="button" aria-label="Halaman berikutnya" disabled=${halaman === jumlah} onClick=${() => pindah(halaman + 1)}>›</button>
+      </nav>`;
+    }
+
     function KartuRangka() {
       return html`<div class="kartu rangka" aria-hidden="true"><div class="foto"></div>
         <div class="isi"><div class="garis" style=${{ width: "40%" }}></div><div class="garis" style=${{ width: "80%" }}></div><div class="garis" style=${{ width: "55%" }}></div></div></div>`;
@@ -329,6 +353,19 @@
       const [urut, setUrut] = useState("campur");
       const [keranjang, setKeranjang] = useState(bacaKeranjang);
       const [buka, setBuka] = useState(false);
+      const [halaman, setHalaman] = useState(1);
+      const rakRef = useRef(null);
+      const harusGulir = useRef(false);
+
+      // Hasil cari/filter/urutan baru selalu dimulai dari halaman 1
+      useEffect(() => { setHalaman(1); }, [cari, kategori, urut]);
+      // Setelah pindah halaman, naik ke awal rak produk
+      useEffect(() => {
+        if (!harusGulir.current) return;
+        harusGulir.current = false;
+        rakRef.current?.scrollIntoView();
+      }, [halaman]);
+      const pindah = n => { harusGulir.current = true; setHalaman(n); };
 
       useEffect(() => { try { localStorage.setItem(KUNCI, JSON.stringify(keranjang)); } catch {} }, [keranjang]);
 
@@ -385,6 +422,11 @@
         products.filter(p => p.category === slug).sort((a, b) => b.rating - a.rating)[0]), [products]);
       const tampilkanSorot = status === "siap" && cari.trim() === "" && kategori === "semua" && urut === "campur";
 
+      const jumlahHalaman = Math.max(1, Math.ceil(tampil.length / PER_HALAMAN));
+      const hal = Math.min(halaman, jumlahHalaman);
+      const awal = (hal - 1) * PER_HALAMAN;
+      const diHalaman = tampil.slice(awal, awal + PER_HALAMAN);
+
       const reset = () => { setCari(""); setKategori("semua"); setUrut("campur"); };
 
       let konten;
@@ -406,16 +448,17 @@
           <button class="tombol-dua" onClick=${reset}>Lihat semua produk</button></div>`;
       } else {
         konten = html`
-          ${tampilkanSorot && html`<section class="sorot" aria-labelledby="judul-sorot">
+          ${tampilkanSorot && hal === 1 && html`<section class="sorot" aria-labelledby="judul-sorot">
             <h2 id="judul-sorot">Paling disukai pelanggan</h2>
             <p class="sub">Rating tertinggi dari pembeli. Ketuk kartunya untuk masuk keranjang.</p>
             <div class="baris-sorot">${terbaik.map(p => html`<${KartuMini} key=${"s" + p.id} p=${p} tambah=${x => ubah(x, jumlahDi(x.id) + 1)} />`)}</div>
           </section>`}
-          <section class="rak" aria-labelledby="judul-rak">
+          <section class="rak" ref=${rakRef} aria-labelledby="judul-rak">
             ${tampilkanSorot && html`<h2 id="judul-rak">Semua produk</h2>`}
             ${!tampilkanSorot && html`<h2 id="judul-rak" class="sr">Hasil katalog</h2>`}
-            <p class="jumlah" aria-live="polite">${tampil.length} produk</p>
-            <div class="grid">${tampil.map((p, i) => html`<${KartuProduk} key=${p.id} p=${p} i=${i} n=${jumlahDi(p.id)} ubah=${ubah} />`)}</div>
+            <p class="jumlah" aria-live="polite">${jumlahHalaman > 1 ? `Menampilkan ${awal + 1}–${awal + diHalaman.length} dari ${tampil.length} produk` : `${tampil.length} produk`}</p>
+            <div class="grid">${diHalaman.map((p, i) => html`<${KartuProduk} key=${p.id} p=${p} i=${i} n=${jumlahDi(p.id)} ubah=${ubah} />`)}</div>
+            <${NomorHalaman} halaman=${hal} jumlah=${jumlahHalaman} pindah=${pindah} />
           </section>`;
       }
 
