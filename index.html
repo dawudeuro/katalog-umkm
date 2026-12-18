@@ -146,6 +146,26 @@
       .kartu, .chip, .pesan, .foto img { transition: none; }
     }
 
+    /* ===== Keranjang ===== */
+    .atur { margin-top: auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--cobalt); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .atur button { height: 46px; border: 0; background: none; color: var(--cobalt); font-size: 1.3rem; font-weight: 700; cursor: pointer; border-radius: 10px; }
+    .atur button:disabled { color: var(--muted); opacity: .5; cursor: not-allowed; }
+    .atur button:focus-visible, .buka-keranjang:focus-visible, .tutup:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .buka-keranjang { position: fixed; right: 20px; bottom: 20px; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 14px 20px; border: 0; border-radius: 999px; background: var(--kunyit); color: var(--ink); font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 2px var(--cobalt), 0 12px 24px -8px rgba(20, 27, 45, .45); font-variant-numeric: tabular-nums; }
+    dialog.keranjang { margin: 0 0 0 auto; width: min(420px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; border: 0; padding: 0; background: var(--surface); color: var(--ink); }
+    dialog.keranjang::backdrop { background: rgba(20, 27, 45, .55); }
+    .laci { height: 100%; display: flex; flex-direction: column; }
+    .laci-atas { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .laci-atas h2 { font-family: var(--font-display); margin: 0; font-size: 1.4rem; }
+    .tutup { border: 0; background: var(--bg); color: var(--ink); width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; }
+    .laci ul { list-style: none; margin: 0; padding: 0 20px; flex: 1; overflow-y: auto; }
+    .laci li { display: grid; grid-template-columns: 1fr 132px; gap: 4px 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .laci li b { overflow-wrap: anywhere; }
+    .laci li small { display: block; color: var(--muted); font-size: .85rem; }
+    .laci .hampa { flex: 1; padding: 40px 20px; text-align: center; color: var(--muted); }
+    .laci-bawah { padding: 16px 20px 20px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+    .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
     footer { background: var(--ink); color: rgba(255,255,255,.72); padding: 28px 0 36px; font-size: .86rem; }
     footer b { color: #fff; font-family: var(--font-display); font-size: 1.15rem; display: block; margin-bottom: 4px; }
   </style>
@@ -155,7 +175,7 @@
   <noscript>Katalog ini butuh JavaScript. Hubungi kami langsung lewat WhatsApp.</noscript>
 
   <script type="module">
-    import React, { useState, useEffect, useMemo } from "https://esm.sh/react@18.3.1";
+    import React, { useState, useEffect, useMemo, useRef } from "https://esm.sh/react@18.3.1";
     import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
     import htm from "https://esm.sh/htm@3.1.1";
     const html = htm.bind(React.createElement);
@@ -186,11 +206,21 @@
     const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
     const desimal = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     // Dibulatkan ke Rp500 terdekat supaya terasa seperti harga toko sungguhan
-    const keRupiah = usd => rupiah.format(Math.round((usd * KURS_USD_KE_RUPIAH) / 500) * 500);
+    const hargaRp = usd => Math.round((usd * KURS_USD_KE_RUPIAH) / 500) * 500;
+    const keRupiah = usd => rupiah.format(hargaRp(usd));
 
-    function linkWhatsApp(produk) {
-      const teks = `Halo ${NAMA_TOKO}, saya mau pesan "${produk.title}" (${keRupiah(produk.price)}). Apakah masih tersedia?`;
+    // Satu pesan WhatsApp berisi semua barang di keranjang + totalnya
+    function linkWhatsApp(isi, total) {
+      const baris = isi.map(({ p, n }, i) => `${i + 1}. ${p.title} x${n} = ${rupiah.format(hargaRp(p.price) * n)}`);
+      const teks = `Halo ${NAMA_TOKO}, saya mau pesan:\n${baris.join("\n")}\n\nTotal: ${rupiah.format(total)} (belum termasuk ongkir)\nApakah masih tersedia?`;
       return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(teks)}`;
+    }
+
+    // Keranjang = { idProduk: jumlah }, disimpan di browser supaya tidak hilang saat halaman dimuat ulang
+    const KUNCI = "dapur-sejahtera-keranjang";
+    function bacaKeranjang() {
+      try { const d = JSON.parse(localStorage.getItem(KUNCI)); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; }
+      catch { return {}; }
     }
 
     // Urutan "Pilihan toko": selang-seling antar-kategori supaya rak tidak monoton
@@ -216,7 +246,35 @@
         : html`<img src=${src} alt=${alt} loading="lazy" width="400" height="300" onError=${() => setRusak(true)} />`}</div>`;
     }
 
-    function KartuProduk({ p, i }) {
+    function AturJumlah({ p, n, ubah }) {
+      return html`<div class="atur" role="group" aria-label=${`Jumlah ${p.title}`}>
+        <button type="button" aria-label=${`Kurangi ${p.title}`} onClick=${() => ubah(p, n - 1)}>−</button>
+        <span aria-live="polite">${n}</span>
+        <button type="button" aria-label=${`Tambah ${p.title}`} disabled=${n >= p.stock} onClick=${() => ubah(p, n + 1)}>+</button>
+      </div>`;
+    }
+
+    function Keranjang({ isi, total, ubah, tutup }) {
+      const ref = useRef(null);
+      useEffect(() => { ref.current.showModal(); }, []);
+      return html`<dialog class="keranjang" ref=${ref} aria-labelledby="judul-keranjang" onClose=${tutup}
+          onClick=${e => { if (e.target === ref.current) ref.current.close(); }}>
+        <div class="laci">
+          <div class="laci-atas"><h2 id="judul-keranjang">Keranjang</h2>
+            <button type="button" class="tutup" aria-label="Tutup keranjang" onClick=${() => ref.current.close()}>✕</button></div>
+          ${isi.length === 0
+            ? html`<p class="hampa">Keranjangmu masih kosong. Yuk, pilih barangnya dulu.</p>`
+            : html`<ul>${isi.map(({ p, n }) => html`<li key=${p.id}>
+                <div><b>${p.title}</b><small>${keRupiah(p.price)} × ${n}</small><small>${rupiah.format(hargaRp(p.price) * n)}</small></div>
+                <${AturJumlah} p=${p} n=${n} ubah=${ubah} /></li>`)}</ul>
+              <div class="laci-bawah">
+                <div class="total"><span>Total</span><span>${rupiah.format(total)}</span></div>
+                <a class="pesan" href=${linkWhatsApp(isi, total)} target="_blank" rel="noopener noreferrer"><${IkonWA} /> Pesan lewat WhatsApp</a>
+              </div>`}
+        </div></dialog>`;
+    }
+
+    function KartuProduk({ p, i, n, ubah }) {
       const habis = p.stock === 0;
       const tipis = !habis && p.stock <= BATAS_STOK_TIPIS;
       const favorit = p.rating >= BATAS_FAVORIT;
@@ -238,22 +296,24 @@
             </div>
             ${habis
               ? html`<span class="pesan" aria-disabled="true">Stok habis</span>`
-              : html`<a class="pesan" href=${linkWhatsApp(p)} target="_blank" rel="noopener noreferrer"><${IkonWA} /> Pesan lewat WhatsApp</a>`}
+              : n > 0
+                ? html`<${AturJumlah} p=${p} n=${n} ubah=${ubah} />`
+                : html`<button type="button" class="pesan" onClick=${() => ubah(p, 1)}>+ Keranjang</button>`}
           </div>
         </article>`;
     }
 
-    function KartuMini({ p }) {
+    function KartuMini({ p, tambah }) {
       return html`
-        <a class=${"mini k-" + p.category} href=${linkWhatsApp(p)} target="_blank" rel="noopener noreferrer" style=${{ color: "inherit", textDecoration: "none" }}
-          aria-label=${`Pesan ${p.title} lewat WhatsApp`}>
+        <button type="button" class=${"mini k-" + p.category} style=${{ color: "inherit", textAlign: "left", cursor: "pointer" }}
+          disabled=${p.stock === 0} onClick=${() => tambah(p)} aria-label=${`Tambah ${p.title} ke keranjang`}>
           <${Foto} src=${p.thumbnail} alt="" />
           <div>
             <span class="kat">${LABEL[p.category]}</span>
             <h3 class="nama">${p.title}</h3>
             <div style=${{ marginTop: "6px" }}><span class="harga">${keRupiah(p.price)}</span><span class="bintang">${desimal.format(p.rating)}</span></div>
           </div>
-        </a>`;
+        </button>`;
     }
 
     function KartuRangka() {
@@ -267,6 +327,23 @@
       const [cari, setCari] = useState("");
       const [kategori, setKategori] = useState("semua");
       const [urut, setUrut] = useState("campur");
+      const [keranjang, setKeranjang] = useState(bacaKeranjang);
+      const [buka, setBuka] = useState(false);
+
+      useEffect(() => { try { localStorage.setItem(KUNCI, JSON.stringify(keranjang)); } catch {} }, [keranjang]);
+
+      // Jumlah selalu di antara 0 dan stok; 0 berarti barang dikeluarkan
+      const ubah = (p, n) => setKeranjang(k => {
+        const { [p.id]: _, ...sisa } = k;
+        const jumlah = Math.min(n, p.stock);
+        return jumlah > 0 ? { ...sisa, [p.id]: jumlah } : sisa;
+      });
+      const isi = useMemo(() => products
+        .map(p => ({ p, n: Math.min(Math.floor(Number(keranjang[p.id])) || 0, p.stock) }))
+        .filter(x => x.n > 0), [products, keranjang]);
+      const jumlahDi = id => isi.find(x => x.p.id === id)?.n ?? 0;
+      const total = isi.reduce((t, { p, n }) => t + hargaRp(p.price) * n, 0);
+      const banyak = isi.reduce((t, x) => t + x.n, 0);
 
       async function muatProduk() {
         setStatus("memuat");
@@ -331,14 +408,14 @@
         konten = html`
           ${tampilkanSorot && html`<section class="sorot" aria-labelledby="judul-sorot">
             <h2 id="judul-sorot">Paling disukai pelanggan</h2>
-            <p class="sub">Rating tertinggi dari pembeli. Ketuk kartunya untuk langsung pesan.</p>
-            <div class="baris-sorot">${terbaik.map(p => html`<${KartuMini} key=${"s" + p.id} p=${p} />`)}</div>
+            <p class="sub">Rating tertinggi dari pembeli. Ketuk kartunya untuk masuk keranjang.</p>
+            <div class="baris-sorot">${terbaik.map(p => html`<${KartuMini} key=${"s" + p.id} p=${p} tambah=${x => ubah(x, jumlahDi(x.id) + 1)} />`)}</div>
           </section>`}
           <section class="rak" aria-labelledby="judul-rak">
             ${tampilkanSorot && html`<h2 id="judul-rak">Semua produk</h2>`}
             ${!tampilkanSorot && html`<h2 id="judul-rak" class="sr">Hasil katalog</h2>`}
             <p class="jumlah" aria-live="polite">${tampil.length} produk</p>
-            <div class="grid">${tampil.map((p, i) => html`<${KartuProduk} key=${p.id} p=${p} i=${i} />`)}</div>
+            <div class="grid">${tampil.map((p, i) => html`<${KartuProduk} key=${p.id} p=${p} i=${i} n=${jumlahDi(p.id)} ubah=${ubah} />`)}</div>
           </section>`;
       }
 
@@ -352,7 +429,7 @@
               <ul class="angka">
                 <li><b>${status === "siap" ? products.length : "–"}</b><span>produk</span></li>
                 <li><b>${KATEGORI.length}</b><span>kategori</span></li>
-                <li><b>1 klik</b><span>ke WhatsApp</span></li>
+                <li><b>1 pesan</b><span>ke WhatsApp</span></li>
               </ul>
             </div>
             <div class="piring" aria-hidden="true">
@@ -364,8 +441,8 @@
         <div class="wrap">
           <ol class="langkah" aria-label="Cara pesan">
             <li><b>Cari barangnya</b>Ketik nama atau pilih kategori.</li>
-            <li><b>Tekan "Pesan"</b>Pesan WhatsApp sudah terisi nama dan harga.</li>
-            <li><b>Kirim ke admin</b>Admin cek stok lalu konfirmasi ongkir.</li>
+            <li><b>Masukkan keranjang</b>Atur jumlahnya, total dihitung otomatis.</li>
+            <li><b>Pesan lewat WhatsApp</b>Daftar barang dan total sudah terisi.</li>
           </ol>
         </div>
         <div class="alat">
@@ -393,6 +470,8 @@
           </div>
         </div>
         <main class="wrap">${konten}</main>
+        ${banyak > 0 && html`<button type="button" class="buka-keranjang" onClick=${() => setBuka(true)}>Keranjang (${banyak}) · ${rupiah.format(total)}</button>`}
+        ${buka && html`<${Keranjang} isi=${isi} total=${total} ubah=${ubah} tutup=${() => setBuka(false)} />`}
         <footer><div class="wrap"><b>${NAMA_TOKO}</b>UMKM fiktif untuk studi kasus Digital Skill Fair 56.0. Data produk dari DummyJSON, harga dikonversi ke Rupiah (kurs Rp${KURS_USD_KE_RUPIAH.toLocaleString("id-ID")}/USD).</div></footer>`;
     }
 
